@@ -46,4 +46,4 @@ Route::prefix('v1')->group(function () use ($auth, $account) {
 Route::post('register', [$auth, 'register'])->middleware(['origin', 'throttle:register']);
 Route::post('login', [$auth, 'login'])->middleware(['origin', 'throttle:login']);
 Route::get('user', [$account, 'user'])->middleware('jwt');
-Route::post('logout',[$auth, 'logout'])->middleware(['origin', 'jwt']);
+Route::post('logout', [$auth, 'logout'])->middleware(['origin', 'jwt']);

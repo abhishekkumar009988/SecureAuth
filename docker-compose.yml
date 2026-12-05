@@ -32,7 +32,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run the setup script}
     volumes: [mysql:/var/lib/mysql]
     healthcheck:
-      test: ["CMD-SHELL","mysqladmin ping -h localhost --silent"]
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1" >/dev/null']
       interval: 5s
       timeout: 4s
       retries: 40

@@ -56,6 +56,6 @@ class SocialTest extends TestCase
     public function test_missing_oauth_state_is_rejected_by_real_driver(): void
     {
         $this->get('/oauth/google/callback?code=local-test')->assertRedirect(config('identity.origin').'/login?social=failed');
-        $this->assertDatabaseCount('users',0);
+        $this->assertDatabaseCount('users', 0);
     }
 }

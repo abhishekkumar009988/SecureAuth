@@ -5,6 +5,7 @@ import {
   Routes,
   Route,
   Link,
+  Navigate,
   useLocation,
 } from 'react-router-dom';
 import { AuthProvider, Guard, useAuth } from './auth';
@@ -16,7 +17,7 @@ import './style.css';
 const Account = lazy(() => import('./Account'));
 applyTheme(localStorage.getItem('sa-theme') || 'dark');
 function Header() {
-  const home = useLocation().pathname === '/',
+  const home = useLocation().pathname === '/welcome',
     { user } = useAuth();
   return (
     <header className={'sitehead ' + (home ? 'homehead' : '')}>
@@ -24,7 +25,7 @@ function Header() {
         <Brand />
         {home && (
           <nav className="homenav" aria-label="Primary">
-            <Link to="/">Home</Link>
+            <Link to="/welcome">Home</Link>
             {[
               ['how', 'How it works'],
               ['security', 'Security'],
@@ -68,7 +69,8 @@ function App() {
       <Header />
       <div id="app-content" key={pathname}>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/welcome" element={<Home />} />
           {(Object.keys(schemas) as (keyof typeof schemas)[]).map((mode) => (
             <Route
               key={mode}

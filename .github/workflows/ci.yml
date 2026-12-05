@@ -36,7 +36,6 @@ jobs:
         working-directory: backend
       - run: npm ci && npm test && npm run build && npm audit --omit=dev --audit-level=high
         working-directory: frontend
-      - run: docker compose config --quiet && docker compose build
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
       - name: MySQL integration and browser workflows
@@ -63,3 +62,36 @@ jobs:
           npm run dev -- --host 127.0.0.1 > /tmp/auth-web.log 2>&1 &
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:5173/api/v1/providers && break || sleep 1; done
           npm run e2e
+
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FRONTEND_URL: http://127.0.0.1:8080
+      TEST_ORIGIN: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start the Compose stack
+        run: |
+          python3 scripts/setup.py
+          sed -i -e 's/^EMAIL_CHECK_DNS=true$/EMAIL_CHECK_DNS=false/' -e 's/^PASSWORD_BREACH_CHECK=true$/PASSWORD_BREACH_CHECK=false/' backend/.env
+          docker compose config --quiet
+          docker compose up --build -d
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1:8080/health/ready
+          docker compose exec -T backend php artisan migrate:status
+      - name: Verify the deployed frontend and API
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: Check simultaneous registration, verification and refresh
+        run: python3 scripts/concurrency.py --port 8080
+      - name: Stop test services
+        if: always()
+        run: docker compose down --volumes

@@ -291,9 +291,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
       )}
       <p className="formfoot">
         {mode === 'login' ? (
-          <>
-            New here? <Link to="/register">Create an account</Link>
-          </>
+          <Link to="/register">Create an account</Link>
         ) : mode === 'register' ? (
           <>
             Already have an account? <Link to="/login">Sign in</Link>

@@ -174,6 +174,6 @@ class AuthController extends Controller
         $this->sessions->revoke($r->user(), $all ? null : $r->attributes->get('device_session'));
         $r->user()->record($all ? 'Signed out all devices' : 'Signed out');
 
-        return response()->noContent()->withCookie($this->sessions->cookie('',1));
+        return response()->noContent()->withCookie($this->sessions->cookie('', 1));
     }
 }

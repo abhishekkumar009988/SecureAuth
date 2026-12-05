@@ -20,8 +20,9 @@ test('register, verify, sign in, reload, edit profile and sign out', async ({
     });
   }
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.getByRole('link', { name: 'Get started', exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Create an account', exact: true }).click();
   await page.getByLabel('Full name').fill('Jordan Gray');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(pw);
