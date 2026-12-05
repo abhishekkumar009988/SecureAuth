@@ -11,6 +11,12 @@ git clone https://github.com/abhishekkumar009988/SecureAuth.git
 cd SecureAuth
 ~~~
 
+## Run with Gmail OTP
+
+Open [SecureAuth in GitHub Codespaces](https://github.com/codespaces/new?repo=1484349967&ref=main). Fill in `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` on the creation page. Use a [Google App Password](https://myaccount.google.com/apppasswords) for the sender account. Choose **Create codespace**, then open **SecureAuth** on port **8080**. Register with an address you can check and enter the six-digit code from the email.
+
+For local Docker, run `python3 scripts/start_gmail.py` from a terminal. It prompts privately for the App Password, checks the SMTP login and starts the app at `http://localhost:8080`. The Gmail configuration gives the sender credential only to the queue workers.
+
 ## Run locally with Docker
 
 Requires Docker with Compose v2.24 or newer and Python 3. From the repository root run the following commands. On Windows, `py` can be used in place of `python3`.

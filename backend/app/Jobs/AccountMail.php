@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -30,13 +31,22 @@ class AccountMail implements ShouldBeEncrypted, ShouldQueue
     public function handle(): void
     {
         $reset = $this->purpose === 'reset';
-        if ($this->id && ! DB::table('verification_challenges')->where('id', $this->id)->where('created_at', '>', now()->subMinutes($reset ? 15 : 5))->exists()) {
-            return;
+        $code = '';
+        if ($this->id) {
+            $challenge = DB::table('verification_challenges')
+                ->where('id', $this->id)->where('created_at', '>', now()->subMinutes(15))
+                ->first(['created_at', 'attempts']);
+            if (! $challenge) {
+                return;
+            }
+            if ($this->purpose === 'verify' && $challenge->attempts < 5 && Carbon::parse($challenge->created_at)->gt(now()->subMinutes(5))) {
+                $code = $this->otp;
+            }
         }
         $subject = match ($this->purpose) {
             'reset' => 'Reset your password', 'verify','change_email' => 'Verify your email', default => $this->purpose
         };
         $url = config('identity.origin').($reset ? '/reset' : '/verify-link').'#'.rawurlencode($this->token);
-        Mail::send('mail.account', ['subject' => $subject, 'code' => $reset ? '' : $this->otp, 'url' => $this->id ? $url : null], fn ($m) => $m->to($this->email)->subject($subject.' · SecureAuth'));
+        Mail::send('mail.account', ['subject' => $subject, 'code' => $code, 'url' => $this->id ? $url : null], fn ($m) => $m->to($this->email)->subject($subject.' · SecureAuth'));
     }
 }

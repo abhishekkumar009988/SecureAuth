@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -106,6 +107,35 @@ class IdentityTest extends TestCase
         $this->postJson('/api/register', $this->payload())->assertCreated();
         $this->postJson('/api/register', $this->payload())->assertJsonValidationErrors('email');
         $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_queued_email_only_contains_verification_methods_that_still_work(): void
+    {
+        config(['mail.default' => 'array']);
+        $inbox = Mail::mailer()->getSymfonyTransport();
+        $this->postJson('/api/register', $this->payload())->assertCreated();
+        $job = $this->mail('verify');
+        $job->handle();
+        $html = $inbox->messages()->last()->getOriginalMessage()->getHtmlBody();
+        $this->assertStringContainsString('<strong>'.$job->otp.'</strong>', $html);
+
+        $this->travel(6)->minutes();
+        $job->handle();
+        $html = $inbox->messages()->last()->getOriginalMessage()->getHtmlBody();
+        $this->assertStringNotContainsString('<strong>', $html);
+        $this->assertStringContainsString('/verify-link#'.$job->token, $html);
+        $this->travel(10)->minutes();
+        $job->handle();
+        $this->assertCount(2, $inbox->messages());
+
+        $this->travelBack();
+        [$token] = $this->creds($this->user('other@example.org'));
+        $this->withToken($token)->postJson('/api/v1/profile/change-email', ['email' => 'changed@example.org', 'current_password' => $this->pass])->assertAccepted();
+        $change = $this->mail('change_email');
+        $change->handle();
+        $html = $inbox->messages()->last()->getOriginalMessage()->getHtmlBody();
+        $this->assertStringNotContainsString('<strong>', $html);
+        $this->assertStringContainsString('/verify-link#'.$change->token, $html);
     }
 
     public function test_otp_attempts_expiry_and_link_single_use(): void

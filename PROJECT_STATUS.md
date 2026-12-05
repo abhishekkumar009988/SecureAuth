@@ -21,7 +21,7 @@ Test date · December 5, 2026
 
 | Area | Status | Command or observation |
 |---|---|---|
-| PHP tests | PASS | `vendor/bin/phpunit` on SQLite and MySQL 8.4.7. 17 tests and 127 assertions on each. |
+| PHP tests | PASS | `vendor/bin/phpunit`. 18 tests and 136 assertions, including queued email timing and address-change confirmation. CI runs the suite on SQLite and MySQL. |
 | Frontend tests | PASS | `npm test`. 10 Jest and React Testing Library tests. |
 | Browser tests | PASS | `npm run e2e`. 4 Playwright cases across desktop and 390 × 844 mobile Chromium. Real Laravel, MySQL, Redis queue and Mailpit SMTP. Code and link verification both exercised. |
 | Browser build | PASS | `npm run build`. TypeScript and Vite production bundles emitted. The separate Swagger UI bundle produces a size warning. |
@@ -34,7 +34,8 @@ Test date · December 5, 2026
 | Docker build and startup | PASS | GitHub Actions built and started Compose, checked readiness and migrations, and ran four desktop and mobile browser cases through Nginx. Concurrent registration, email verification and token refresh also passed. [CI run](https://github.com/abhishekkumar009988/SecureAuth/actions/runs/47508951571) |
 | Load | PASS / FAIL | 10 and 100 virtual users met the 300 ms read gate with OPcache enabled. 500 missed it. The 1,000-user stage was withheld. See performance notes. |
 | External OAuth | BLOCKED | Google and GitHub routes implemented. Google callback and account-collision behavior tested with provider fixtures. Actual provider credentials and a real callback deployment are required for live verification. |
-| Production email, TLS and S3 | BLOCKED | Local SMTP and private local photos were tested. Real sender credentials, certificate and optional object storage were unavailable. |
+| Gmail OTP | NEEDS SENDER | The Gmail launcher checks the sender's App Password using SMTP over TLS before starting the app. Registration and six-digit verification passed with a test inbox. Delivery to an actual Gmail inbox still needs a configured sender and recipient. |
+| Production TLS and S3 | BLOCKED | The app served private local photos in testing. A production certificate and optional object storage were unavailable. |
 
 ## Implementation phases
 

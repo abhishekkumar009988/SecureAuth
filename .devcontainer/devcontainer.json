@@ -1,0 +1,22 @@
+{
+  "name": "SecureAuth",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "secrets": {
+    "GMAIL_ADDRESS": {
+      "description": "Gmail address that sends the verification codes."
+    },
+    "GMAIL_APP_PASSWORD": {
+      "description": "Google App Password for the sender account.",
+      "documentationUrl": "https://myaccount.google.com/apppasswords"
+    }
+  },
+  "postStartCommand": "python3 scripts/start_gmail.py",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {"label": "SecureAuth", "onAutoForward": "openBrowser"}
+  },
+  "otherPortsAttributes": {"onAutoForward": "ignore"}
+}

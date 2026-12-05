@@ -81,6 +81,7 @@ jobs:
           python3 scripts/setup.py
           sed -i -e 's/^EMAIL_CHECK_DNS=true$/EMAIL_CHECK_DNS=false/' -e 's/^PASSWORD_BREACH_CHECK=true$/PASSWORD_BREACH_CHECK=false/' backend/.env
           docker compose config --quiet
+          GMAIL_ADDRESS=ci@example.invalid GMAIL_APP_PASSWORD=configuration-check docker compose -f docker-compose.yml -f docker-compose.gmail.yml config --quiet
           docker compose up --build -d
           curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1:8080/health/ready
           docker compose exec -T backend php artisan migrate:status

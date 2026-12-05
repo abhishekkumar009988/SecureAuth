@@ -1,0 +1,20 @@
+x-cookies: &cookies
+  AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+  SESSION_SECURE_COOKIE: ${AUTH_COOKIE_SECURE:-false}
+
+x-gmail: &gmail
+  MAIL_MAILER: smtp
+  MAIL_URL: ""
+  MAIL_SCHEME: smtps
+  MAIL_HOST: smtp.gmail.com
+  MAIL_PORT: "465"
+  MAIL_USERNAME: ${GMAIL_ADDRESS:?set the Gmail sender address}
+  MAIL_FROM_ADDRESS: ${GMAIL_ADDRESS:?set the Gmail sender address}
+  MAIL_PASSWORD: ${GMAIL_APP_PASSWORD:?set the Google App Password}
+
+services:
+  backend: {environment: *cookies}
+  backend2: {environment: *cookies}
+  worker: {environment: *gmail}
+  horizon: {environment: *gmail}
+  mailpit: {profiles: ["test-inbox"]}
