@@ -20,7 +20,7 @@ python3 scripts/setup.py
 docker compose up --build
 ~~~
 
-Open [SecureAuth](http://localhost:8080) or [go straight to sign in](http://localhost:8080/login). On your first visit select **Create an account**. Open [the local inbox](http://localhost:8025), enter the six-digit code or follow the verification link, then sign in. Mailpit captures local email without sending to a real address. The local API reference is at [Swagger UI](http://localhost:8080/docs/).
+Open [SecureAuth](http://localhost:8080) to sign in. To register, select **Create an account**. Open [the local inbox](http://localhost:8025), enter the six-digit code or follow the verification link, then sign in. Mailpit captures local email without sending to a real address. The local API reference is at [Swagger UI](http://localhost:8080/docs/).
 
 The setup script creates private environment files and generates separate application, JWT, MySQL and Redis secrets. Re-running it keeps existing values. Compose waits for MySQL and Redis, runs migrations, starts two PHP-FPM instances and a queue worker, and serves React through Nginx. Persistent volumes hold MySQL, Redis and photos. The [delivery record](PROJECT_STATUS.md) identifies which deployment configurations were exercised.
 
