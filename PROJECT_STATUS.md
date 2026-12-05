@@ -28,6 +28,8 @@ Test date · December 5, 2026
 | Concurrency | PASS | Two simultaneous requests per case. Registration returned 201/422, verification 204/422 and refresh 200/401. |
 | Protected observability | PASS | Liveness and readiness succeeded, missing metric credentials returned 404, an authorized scrape succeeded and unauthenticated Horizon access returned 403. |
 | Production dependency audits | PASS | Composer audit and npm audit --omit=dev returned zero advisories. Full npm audit reports 18 moderate advisories in the Jest/glob/minimatch development dependency chain. |
+| Clean source archive | PASS | Extracted into an empty folder. Composer install and npm ci succeeded from the committed locks. Fresh SQLite migrations, PHPUnit, Jest and the production build were repeated. |
+| Source scan | PASS | Gitleaks scanned the Git history and found no leaks. The archive contains source and configuration examples. |
 | Configuration | PASS | Base, production TLS and monitoring Compose files passed Compose config validation. |
 | Docker build and startup | BLOCKED | The executor has no Docker engine. The native integration run used real PHP, MySQL, Redis and Mailpit. CI includes container builds. |
 | Load | PASS / FAIL | 10 and 100 virtual users met the 300 ms read gate with OPcache enabled. 500 missed it. The 1,000-user stage was withheld. See performance notes. |
