@@ -15,7 +15,7 @@ Test date · December 5, 2026
 | Protected account, real name and email | PASS | Live MySQL-backed registration, reload, profile edit and route-guard tests |
 | Logout and server-side invalidation | PASS | Old access token rejected after logout. Protected navigation returns to sign-in. |
 | Local setup and documentation | PASS | Native PHP/Vite/worker/Mailpit flow exercised. All five migrations ran on SQLite and MySQL. |
-| Public GitHub repository | BLOCKED | Source is prepared for publication. GitHub CLI authorization is pending. |
+| Public GitHub repository | PASS | [https://github.com/abhishekkumar009988/SecureAuth](https://github.com/abhishekkumar009988/SecureAuth). The submission branch is main. |
 
 ## Execution record
 
@@ -41,14 +41,14 @@ Test date · December 5, 2026
 | Phase | Status | Coverage and remaining items |
 |---|---|---|
 | 1 · Architecture | PASS | Relational schema, API contracts, authorization model and setup |
-| 2 · Core assignment | PASS locally | Mandatory application behavior and automated tests pass. Public repository delivery is tracked separately. |
+| 2 · Core assignment | PASS | Mandatory application behavior, automated tests and source publication. |
 | 3 · Advanced authentication | PASS for tested flows | Verification by code or link, resend limits, recovery, password change, refresh rotation and revocation |
 | 4 · Frontend | PASS for tested flows | Responsive sign-in, registration, dashboard, accessible controls, dark/light themes and a lazy Three.js landing scene with a static fallback. The landing page uses compact expandable details. |
 | 5 · Account management | PASS for tested flows | Profile photo, name and email changes, security activity, devices, preferences and admin restrictions. External OAuth requires live provider testing. |
 | 6 · Database and concurrency | PASS for tested flows | MySQL row locks, uniqueness, per-user queries, scoped privileges, Redis and concrete concurrent-operation results |
 | 7 · Validation and load | FAIL at 500-user latency target | Functional suites pass. Sustained, spike, failover and higher-load authentication measurements remain open. |
 | 8 · Infrastructure | BLOCKED for deployment | Compose configuration, CI, optional deployment hook, TLS and monitoring supplied. Actual Docker deployment, backup restore drill and hosted CI execution remain unverified. |
-| 9 · Documentation and submission | BLOCKED for public URL | Setup, diagrams, screenshots, interactive OpenAPI, Postman collection, performance notes and an unsent submission draft are included. |
+| 9 · Documentation and submission | PASS | Public repository URL, setup, diagrams, screenshots, interactive OpenAPI, Postman collection, performance notes and an unsent submission draft are included. |
 
 Optional TOTP, Apple sign-in, transactional outbox, a dedicated idempotency-key store, automated backup retention, Sentry, full analytics and high-availability infrastructure are not implemented. Social-only accounts can sign in with their linked provider. Password-based reauthentication currently limits some changes for these accounts. Full independent security review and benchmarking on the intended deployment remain pending.
 

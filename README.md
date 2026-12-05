@@ -4,6 +4,13 @@ A React and Laravel account app. Register with an email address, verify it and s
 
 ![Sign in on desktop](docs/screenshots/login-desktop.png)
 
+## Get the source
+
+~~~sh
+git clone https://github.com/abhishekkumar009988/SecureAuth.git
+cd SecureAuth
+~~~
+
 ## Run locally with Docker
 
 Requires Docker with Compose v2.24 or newer and Python 3. From the repository root run the following commands. On Windows, `py` can be used in place of `python3`.

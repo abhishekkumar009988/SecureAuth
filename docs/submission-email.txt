@@ -4,7 +4,7 @@ Dear Hiring Team,
 
 Please find my SecureAuth assignment at the GitHub link below. The README includes the setup instructions and test results.
 
-[Insert the verified public repository URL before sending.]
+https://github.com/abhishekkumar009988/SecureAuth
 
 Regards,
 Abhishek Kumar
