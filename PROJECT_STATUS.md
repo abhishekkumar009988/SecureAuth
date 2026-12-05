@@ -1,0 +1,59 @@
+# SecureAuth delivery record
+
+Test date · December 5, 2026
+
+## Company requirements
+
+| Acceptance item | Status | Evidence |
+|---|---|---|
+| Separate backend and frontend source | PASS | Laravel and Vite projects, both dependency lockfiles, migrations, configuration examples and setup instructions |
+| Register with name, email and password | PASS | Compatibility endpoint accepts the three fields. Versioned forms enforce confirmation. |
+| Server validation and bcrypt | PASS | PHPUnit checks invalid input, duplicate normalized email, local disposable domains, compromised-password rejection and the stored bcrypt hash. |
+| Login and signed JWT | PASS | A verified account obtains a JWT. Invalid credentials, suspended accounts and pending verification are rejected. |
+| Protected user endpoint | PASS | PHPUnit accepts a valid session and rejects missing, expired, invalid and revoked credentials. |
+| React registration, sign-in and validation | PASS | Jest and desktop and mobile browser workflows |
+| Protected account, real name and email | PASS | Live MySQL-backed registration, reload, profile edit and route-guard tests |
+| Logout and server-side invalidation | PASS | Old access token rejected after logout. Protected navigation returns to sign-in. |
+| Local setup and documentation | PASS | Native PHP/Vite/worker/Mailpit flow exercised. All five migrations ran on SQLite and MySQL. |
+| Public GitHub repository | BLOCKED | Source is prepared for publication. GitHub CLI authorization is pending. |
+
+## Execution record
+
+| Area | Status | Command or observation |
+|---|---|---|
+| PHP tests | PASS | `vendor/bin/phpunit` on SQLite and MySQL 8.4.7. 17 tests and 127 assertions on each. |
+| Frontend tests | PASS | `npm test`. 10 Jest and React Testing Library tests. |
+| Browser tests | PASS | `npm run e2e`. 4 Playwright cases across desktop and 390 × 844 mobile Chromium. Real Laravel, MySQL, Redis queue and Mailpit SMTP. Code and link verification both exercised. |
+| Browser build | PASS | `npm run build`. TypeScript and Vite production bundles emitted. The separate Swagger UI bundle produces a size warning. |
+| Concurrency | PASS | Two simultaneous requests per case. Registration returned 201/422, verification 204/422 and refresh 200/401. |
+| Protected observability | PASS | Liveness and readiness succeeded, missing metric credentials returned 404, an authorized scrape succeeded and unauthenticated Horizon access returned 403. |
+| Production dependency audits | PASS | Composer audit and npm audit --omit=dev returned zero advisories. Full npm audit reports 18 moderate advisories in the Jest/glob/minimatch development dependency chain. |
+| Configuration | PASS | Base, production TLS and monitoring Compose files passed Compose config validation. |
+| Docker build and startup | BLOCKED | The executor has no Docker engine. The native integration run used real PHP, MySQL, Redis and Mailpit. CI includes container builds. |
+| Load | PASS / FAIL | 10 and 100 virtual users met the 300 ms read gate with OPcache enabled. 500 missed it. The 1,000-user stage was withheld. See performance notes. |
+| External OAuth | BLOCKED | Google and GitHub routes implemented. Google callback and account-collision behavior tested with provider fixtures. Actual provider credentials and a real callback deployment are required for live verification. |
+| Production email, TLS and S3 | BLOCKED | Local SMTP and private local photos were tested. Real sender credentials, certificate and optional object storage were unavailable. |
+
+## Implementation phases
+
+| Phase | Status | Coverage and remaining items |
+|---|---|---|
+| 1 · Architecture | PASS | Relational schema, API contracts, authorization model and setup |
+| 2 · Core assignment | PASS locally | Mandatory application behavior and automated tests pass. Public repository delivery is tracked separately. |
+| 3 · Advanced authentication | PASS for tested flows | Verification by code or link, resend limits, recovery, password change, refresh rotation and revocation |
+| 4 · Frontend | PASS for tested flows | Responsive sign-in, registration, dashboard, accessible controls, dark/light themes and a lazy Three.js landing scene with a static fallback. The landing page uses compact expandable details. |
+| 5 · Account management | PASS for tested flows | Profile photo, name and email changes, security activity, devices, preferences and admin restrictions. External OAuth requires live provider testing. |
+| 6 · Database and concurrency | PASS for tested flows | MySQL row locks, uniqueness, per-user queries, scoped privileges, Redis and concrete concurrent-operation results |
+| 7 · Validation and load | FAIL at 500-user latency target | Functional suites pass. Sustained, spike, failover and higher-load authentication measurements remain open. |
+| 8 · Infrastructure | BLOCKED for deployment | Compose configuration, CI, optional deployment hook, TLS and monitoring supplied. Actual Docker deployment, backup restore drill and hosted CI execution remain unverified. |
+| 9 · Documentation and submission | BLOCKED for public URL | Setup, diagrams, screenshots, interactive OpenAPI, Postman collection, performance notes and an unsent submission draft are included. |
+
+Optional TOTP, Apple sign-in, transactional outbox, a dedicated idempotency-key store, automated backup retention, Sentry, full analytics and high-availability infrastructure are not implemented. Social-only accounts can sign in with their linked provider. Password-based reauthentication currently limits some changes for these accounts. Full independent security review and benchmarking on the intended deployment remain pending.
+
+## Source locations
+
+- `backend/app/Services` and `backend/app/Http` contain authentication rules, challenge consumption, access checks, sessions and API controllers.
+- `backend/database/migrations` contains the schema. `backend/tests/Feature` contains the PHP test suites.
+- `frontend/src` contains the actual pages, API client and access guard. `frontend/tests` contains unit and browser tests.
+- `infrastructure`, `scripts`, `load-tests` and `.github/workflows` contain runtime configuration, operational tools and verification workflows.
+- `docs` contains the API, setup supporting material, benchmarks, screenshots and submission draft.

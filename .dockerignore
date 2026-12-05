@@ -1,0 +1,9 @@
+**
+!frontend/
+!frontend/**
+!docs/
+!docs/openapi.json
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/.env*

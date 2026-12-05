@@ -1,0 +1,65 @@
+name: Verify SecureAuth
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: secureauth_test
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=30
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+      mail:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025','8025:8025']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring,gd,pdo_mysql,pdo_sqlite,pcntl,bcmath,zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python3 scripts/setup.py
+      - run: composer install --no-interaction --prefer-dist && composer audit && vendor/bin/pint --test && vendor/bin/phpunit
+        working-directory: backend
+      - run: npm ci && npm test && npm run build && npm audit --omit=dev --audit-level=high
+        working-directory: frontend
+      - run: docker compose config --quiet && docker compose build
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: MySQL integration and browser workflows
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: secureauth_test
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+          FRONTEND_URL: http://127.0.0.1:5173
+          APP_URL: http://127.0.0.1:5173
+          EMAIL_CHECK_DNS: 'false'
+          PASSWORD_BREACH_CHECK: 'false'
+          CACHE_STORE: redis
+          QUEUE_CONNECTION: redis
+          BCRYPT_ROUNDS: 6
+        run: |
+          cd backend
+          CACHE_STORE=array vendor/bin/phpunit
+          php artisan migrate --force
+          php artisan serve --host=127.0.0.1 --port=8000 > /tmp/auth-api.log 2>&1 &
+          php artisan queue:work --queue=identity,default --sleep=1 > /tmp/auth-worker.log 2>&1 &
+          cd ../frontend
+          npm run dev -- --host 127.0.0.1 > /tmp/auth-web.log 2>&1 &
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:5173/api/v1/providers && break || sleep 1; done
+          npm run e2e

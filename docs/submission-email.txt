@@ -1,0 +1,10 @@
+Subject: SecureAuth assignment submission
+
+Dear Hiring Team,
+
+Please find my SecureAuth assignment at the GitHub link below. The README includes the setup instructions and test results.
+
+[Insert the verified public repository URL before sending.]
+
+Regards,
+Abhishek Kumar

@@ -1,0 +1,1 @@
+module.exports={testEnvironment:'jsdom',roots:['<rootDir>/tests/unit'],setupFiles:['<rootDir>/tests/setup.cjs'],setupFilesAfterEnv:['@testing-library/jest-dom'],transform:{'^.+\\.[tj]sx?$':'<rootDir>/tests/transform.cjs'}};

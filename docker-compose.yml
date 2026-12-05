@@ -1,0 +1,76 @@
+x-app: &app
+  build: ./backend
+  env_file: ./backend/.env
+  environment: &common
+    APP_URL: ${FRONTEND_URL:-http://localhost:8080}
+    FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: 3306
+    DB_DATABASE: secureauth
+    DB_USERNAME: secureauth
+    DB_PASSWORD: ${MYSQL_PASSWORD:?run the setup script}
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    QUEUE_CONNECTION: redis
+    REDIS_HOST: redis
+    REDIS_CLIENT: predis
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?run the setup script}
+    MAIL_HOST: mailpit
+    MAIL_PORT: 1025
+  volumes:
+    - accounts:/app/storage/app
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: secureauth
+      MYSQL_USER: secureauth
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?run the setup script}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run the setup script}
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL","mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 40
+  redis:
+    image: redis:8-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?run the setup script}
+    command: [sh, -c, 'exec redis-server --appendonly yes --maxmemory-policy noeviction --requirepass "$$REDIS_PASSWORD"']
+    volumes: [redis:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025"]
+  migrate:
+    <<: *app
+    command: [php, artisan, migrate, --force]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  backend: {<<: *app}
+  backend2: {<<: *app}
+  worker:
+    <<: *app
+    command: [php, artisan, queue:work, redis, "--queue=identity,default", "--tries=3", "--timeout=30"]
+  horizon:
+    <<: *app
+    profiles: [horizon]
+    command: [php, artisan, horizon]
+  scheduler:
+    <<: *app
+    command: [php, artisan, schedule:work]
+  web:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    ports: ["127.0.0.1:${APP_PORT:-8080}:80"]
+    depends_on: [backend,backend2]
+    volumes: [./infrastructure/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro]
+volumes: {mysql: {},redis: {},accounts: {}}

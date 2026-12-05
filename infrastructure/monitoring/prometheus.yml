@@ -1,0 +1,8 @@
+global: {scrape_interval: 15s}
+scrape_configs:
+  - job_name: secureauth
+    metrics_path: /internal/metrics
+    authorization:
+      credentials_file: /run/secrets/prometheus_token
+    static_configs:
+      - targets: ['web:80']
